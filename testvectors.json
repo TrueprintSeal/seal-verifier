@@ -1,0 +1,153 @@
+{
+ "description": "Synthetic test vectors for the TRUEPRINT seal fingerprint (schema v1). All values are invented. 'MATCH' = recomputed digest equals expected_fingerprint; 'MISMATCH' = it must differ.",
+ "formula": "sha256( lower(trim(link)) | lower(handle) | trim(text) | sealed_unix [| screenshot_sha256] ), UTF-8, no newline added",
+ "vectors": [
+  {
+   "name": "plain",
+   "input": {
+    "link": "https://x.com/ExampleUser/status/1000000000000000001",
+    "handle": "ExampleUser",
+    "text": "Example text for testing only.",
+    "sealed_unix": 1765540000
+   },
+   "expected_fingerprint": "1942c7a8b32fed97d250496caa513659357340cc5b520ac5be4b02230d7c7280",
+   "expected": "MATCH"
+  },
+  {
+   "name": "plain_text_changed",
+   "input": {
+    "link": "https://x.com/ExampleUser/status/1000000000000000001",
+    "handle": "ExampleUser",
+    "text": "Example text for testing only.!",
+    "sealed_unix": 1765540000
+   },
+   "expected_fingerprint": "1942c7a8b32fed97d250496caa513659357340cc5b520ac5be4b02230d7c7280",
+   "expected": "MISMATCH"
+  },
+  {
+   "name": "plain_time_changed",
+   "input": {
+    "link": "https://x.com/ExampleUser/status/1000000000000000001",
+    "handle": "ExampleUser",
+    "text": "Example text for testing only.",
+    "sealed_unix": 1765540001
+   },
+   "expected_fingerprint": "1942c7a8b32fed97d250496caa513659357340cc5b520ac5be4b02230d7c7280",
+   "expected": "MISMATCH"
+  },
+  {
+   "name": "trim+case",
+   "input": {
+    "link": "  https://X.com/ExampleUser/status/1000000000000000002  ",
+    "handle": "exampleuser",
+    "text": "  Padded text.  \n",
+    "sealed_unix": 1765540001
+   },
+   "expected_fingerprint": "46143a34e0203b98b8953c3bde20f4dbd9b825021d5028a9954e68fd6c15d916",
+   "expected": "MATCH"
+  },
+  {
+   "name": "trim+case_text_changed",
+   "input": {
+    "link": "  https://X.com/ExampleUser/status/1000000000000000002  ",
+    "handle": "exampleuser",
+    "text": "  Padded text.  \n!",
+    "sealed_unix": 1765540001
+   },
+   "expected_fingerprint": "46143a34e0203b98b8953c3bde20f4dbd9b825021d5028a9954e68fd6c15d916",
+   "expected": "MISMATCH"
+  },
+  {
+   "name": "trim+case_time_changed",
+   "input": {
+    "link": "  https://X.com/ExampleUser/status/1000000000000000002  ",
+    "handle": "exampleuser",
+    "text": "  Padded text.  \n",
+    "sealed_unix": 1765540002
+   },
+   "expected_fingerprint": "46143a34e0203b98b8953c3bde20f4dbd9b825021d5028a9954e68fd6c15d916",
+   "expected": "MISMATCH"
+  },
+  {
+   "name": "unicode",
+   "input": {
+    "link": "https://x.com/example_two/status/1000000000000000003",
+    "handle": "example_two",
+    "text": "Ümlaut, 中文, emoji 🚀",
+    "sealed_unix": 1765540002
+   },
+   "expected_fingerprint": "e167d7c48f267de03bfe4db2d6ca60dd7805000c0791024dee9e2568e8add0b9",
+   "expected": "MATCH"
+  },
+  {
+   "name": "unicode_text_changed",
+   "input": {
+    "link": "https://x.com/example_two/status/1000000000000000003",
+    "handle": "example_two",
+    "text": "Ümlaut, 中文, emoji 🚀!",
+    "sealed_unix": 1765540002
+   },
+   "expected_fingerprint": "e167d7c48f267de03bfe4db2d6ca60dd7805000c0791024dee9e2568e8add0b9",
+   "expected": "MISMATCH"
+  },
+  {
+   "name": "unicode_time_changed",
+   "input": {
+    "link": "https://x.com/example_two/status/1000000000000000003",
+    "handle": "example_two",
+    "text": "Ümlaut, 中文, emoji 🚀",
+    "sealed_unix": 1765540003
+   },
+   "expected_fingerprint": "e167d7c48f267de03bfe4db2d6ca60dd7805000c0791024dee9e2568e8add0b9",
+   "expected": "MISMATCH"
+  },
+  {
+   "name": "with_screenshot",
+   "input": {
+    "link": "https://x.com/example_two/status/1000000000000000004",
+    "handle": "example_two",
+    "text": "Seal with a screenshot.",
+    "sealed_unix": 1765540003,
+    "screenshot_sha256": "df0531165ed33e6704a207d169b9f88a78b13db91f74751caf764973f9811f7d"
+   },
+   "expected_fingerprint": "e929d47effd3fcad3dbb8cc83ee37b4e472ebd9a5c1a192d82d9bfd59649857a",
+   "expected": "MATCH"
+  },
+  {
+   "name": "with_screenshot_text_changed",
+   "input": {
+    "link": "https://x.com/example_two/status/1000000000000000004",
+    "handle": "example_two",
+    "text": "Seal with a screenshot.!",
+    "sealed_unix": 1765540003,
+    "screenshot_sha256": "df0531165ed33e6704a207d169b9f88a78b13db91f74751caf764973f9811f7d"
+   },
+   "expected_fingerprint": "e929d47effd3fcad3dbb8cc83ee37b4e472ebd9a5c1a192d82d9bfd59649857a",
+   "expected": "MISMATCH"
+  },
+  {
+   "name": "with_screenshot_time_changed",
+   "input": {
+    "link": "https://x.com/example_two/status/1000000000000000004",
+    "handle": "example_two",
+    "text": "Seal with a screenshot.",
+    "sealed_unix": 1765540004,
+    "screenshot_sha256": "df0531165ed33e6704a207d169b9f88a78b13db91f74751caf764973f9811f7d"
+   },
+   "expected_fingerprint": "e929d47effd3fcad3dbb8cc83ee37b4e472ebd9a5c1a192d82d9bfd59649857a",
+   "expected": "MISMATCH"
+  },
+  {
+   "name": "with_screenshot_image_changed",
+   "input": {
+    "link": "https://x.com/example_two/status/1000000000000000004",
+    "handle": "example_two",
+    "text": "Seal with a screenshot.",
+    "sealed_unix": 1765540003,
+    "screenshot_sha256": "a3ead5eedad5df82318c51685dbc1c147a36d1ff8584fc82de6b08d0bf63a795"
+   },
+   "expected_fingerprint": "e929d47effd3fcad3dbb8cc83ee37b4e472ebd9a5c1a192d82d9bfd59649857a",
+   "expected": "MISMATCH"
+  }
+ ]
+}

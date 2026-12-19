@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """TRUEPRINT seal verifier – recompute a "Screenshot me" fingerprint yourself.
 
-A TRUEPRINT seal is a SHA-256 fingerprint of what a post said and when we sealed it:
+A TRUEPRINT seal is a SHA-256 fingerprint of what a post said and the time our system recorded it:
 
     sha256( lower(trim(link)) | lower(handle) | trim(text) | sealed_unix [| screenshot_sha256] )
 
-If you get the same fingerprint, the seal is exactly what was published at that second –
-nobody (including us) changed the text or the time afterwards.
+A matching fingerprint shows that the data you supplied is identical to the data behind the fingerprint.
+It does not independently prove when the post was published, who wrote it, or that its content is true.
+sealed_unix is the capture time recorded by our system, not an independent time proof (planned).
 
 Usage
     python3 verify.py <fingerprint>                  fetch the seal data from trueprint.xyz and check it
     python3 verify.py seal.json                      check a saved seal data file
     python3 verify.py seal.json screenshot.png       also check the screenshot file against the seal
+    python3 verify.py --selftest                     check this program against testvectors.json (offline)
 
 No extra packages needed. Python 3.8 or newer.
 License: MIT.
@@ -51,24 +53,43 @@ def check(data, screenshot_path=None):
     print(f"Published:   {expected}")
     print(f"Recomputed:  {got}")
     ok = got == expected
-    print("RESULT:      MATCH ✓ – text and time are unchanged" if ok else "RESULT:      NO MATCH ✗ – the data does not fit this fingerprint")
+    print("RESULT:      MATCH ✓ – the supplied data equals the data behind this fingerprint" if ok else "RESULT:      NO MATCH ✗ – the supplied data does not produce this fingerprint")
     if screenshot_path:
         with open(screenshot_path, "rb") as f:
             img = hashlib.sha256(f.read()).hexdigest()
         if not data.get("screenshot_sha256"):
             print("Screenshot:  this seal was made without a screenshot")
         elif img == data["screenshot_sha256"]:
-            print("Screenshot:  MATCH ✓ – this is the sealed screenshot")
+            print("Screenshot:  MATCH ✓ – this file has the SHA-256 recorded in the seal")
         else:
-            print("Screenshot:  NO MATCH ✗ – this file is not the sealed screenshot")
+            print("Screenshot:  NO MATCH ✗ – this file does not have the SHA-256 recorded in the seal")
             ok = False
     return ok
+
+
+def selftest(path=None):
+    """Offline: recompute every vector in testvectors.json; MATCH vectors must match, MISMATCH vectors must differ."""
+    import os
+    path = path or os.path.join(os.path.dirname(os.path.abspath(__file__)), "testvectors.json")
+    with open(path, encoding="utf-8") as f:
+        doc = json.load(f)
+    bad = 0
+    for v in doc["vectors"]:
+        i = v["input"]
+        got = fingerprint(i["link"], i["handle"], i["text"], i["sealed_unix"], i.get("screenshot_sha256"))
+        ok = (got == v["expected_fingerprint"]) == (v["expected"] == "MATCH")
+        print(("OK   " if ok else "FAIL ") + v["name"])
+        bad += not ok
+    print(f"{len(doc['vectors']) - bad} of {len(doc['vectors'])} test vectors as expected")
+    return bad == 0
 
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         print(__doc__)
         sys.exit(2)
+    if sys.argv[1] == "--selftest":
+        sys.exit(0 if selftest() else 1)
     try:
         d = load(sys.argv[1])
     except Exception as e:

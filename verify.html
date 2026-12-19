@@ -44,7 +44,7 @@
   <div class="card" id="ergebnis" hidden></div>
 
   <p class="small">Formula: sha256( lower(trim(link)) | lower(handle) | trim(text) | sealed_unix [| screenshot_sha256] ).
-  Same result = the text and the time are exactly what was sealed. Open source, MIT license.</p>
+  Same result = the data you entered equals the data behind the fingerprint. It does not independently prove publication time, authorship or truth; the sealed time is the capture time recorded by our system (an independent time proof is planned). Open source, MIT license.</p>
 </div>
 <script>
 const $ = id => document.getElementById(id);
@@ -75,8 +75,8 @@ $("pruefen").onclick = async () => {
   if (bild) basis += "|" + bild;
   const neu = await sha256(basis);
   let html = "Recomputed: <code>" + neu + "</code><br>";
-  if (fp) html += neu === fp ? '<span class="ok">MATCH ✓ – text and time are unchanged.</span>'
-                             : '<span class="bad">NO MATCH ✗ – these fields do not fit this fingerprint.</span>';
+  if (fp) html += neu === fp ? '<span class="ok">MATCH ✓ – the entered data equals the data behind this fingerprint.</span>'
+                             : '<span class="bad">NO MATCH ✗ – these fields do not produce this fingerprint.</span>';
   else html += '<span class="small">Paste the published fingerprint at the top to compare.</span>';
   const f = $("datei").files[0];
   if (f) {
